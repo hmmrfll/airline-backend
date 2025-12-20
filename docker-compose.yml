@@ -37,7 +37,7 @@ services:
     networks:
       - dev
     environment:
-      NODE_ENV: development
+      NODE_ENV: production
       PG_HOST: db
       PG_PORT: 5432
       PG_USER: ${PG_USER}
@@ -47,10 +47,6 @@ services:
       SERVER_URL: ${SERVER_URL}
       MINI_APP_URL: ${MINI_APP_URL}
       BACKEND_HOST: ${BACKEND_HOST}
-    volumes:
-      - .:/app
-      - /app/node_modules
-    working_dir: /app
 
 volumes:
   pgdata:
