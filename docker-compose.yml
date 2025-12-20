@@ -19,6 +19,11 @@ services:
       - "${PG_PORT}:5432"
     networks:
       - dev
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${PG_USER} -d ${PG_DATABASE}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
 
   backend:
     build: .
@@ -27,7 +32,8 @@ services:
     ports:
       - "${BACKEND_PORT}:3001"
     depends_on:
-      - db
+      db:
+        condition: service_healthy
     networks:
       - dev
     environment:

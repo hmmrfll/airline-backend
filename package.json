@@ -6,6 +6,7 @@
 	"scripts": {
 		"dev": "ts-node-dev --respawn --transpile-only cmd/main.ts",
 		"start": "node dist/cmd/main.js",
+		"start:prod": "npm run migrate && npm run seed && npm run start",
 		"build": "tsc",
 		"docker:up": "docker compose up -d hedgie-pg",
 		"docker:down": "docker compose down",
