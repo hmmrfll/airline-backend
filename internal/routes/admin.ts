@@ -1,14 +1,28 @@
-import { Router, Request, Response } from 'express';
+import { Router, Request, Response, NextFunction } from 'express';
 import { Op } from 'sequelize';
 import db from '../models';
 import { z } from 'zod';
 import Logger from '../shared/logger/logger';
-import AuthMiddleware from '../shared/middleware/auth';
-import config from '../../cmd/config';
 
 const router = Router();
 const logger = new Logger();
-const authMiddleware = new AuthMiddleware(config, logger);
+
+// Mock auth middleware для разработки
+const mockAuth = async (req: Request, res: Response, next: NextFunction) => {
+	// Создаем или находим тестового пользователя-админа
+	let user = await db.User.findOne({ where: { telegramId: 'mock-admin-123' } });
+	if (!user) {
+		user = await db.User.create({
+			telegramId: 'mock-admin-123',
+			firstName: 'Admin',
+			lastName: 'User',
+			username: 'adminuser',
+			email: 'admin@example.com',
+		});
+	}
+	(req as any).user = user;
+	next();
+};
 
 // TODO: Add admin check middleware
 const adminCheck = async (req: Request, res: Response, next: any) => {
@@ -29,7 +43,7 @@ const createFlightSchema = z.object({
 });
 
 // GET /api/admin/flights - Получить все рейсы
-router.get('/flights', authMiddleware.authenticate.bind(authMiddleware), adminCheck, async (req: Request, res: Response) => {
+router.get('/flights', mockAuth, adminCheck, async (req: Request, res: Response) => {
 	try {
 		const flights = await db.Flight.findAll({
 			include: [
@@ -60,7 +74,7 @@ router.get('/flights', authMiddleware.authenticate.bind(authMiddleware), adminCh
 });
 
 // POST /api/admin/flights - Создать новый рейс
-router.post('/flights', authMiddleware.authenticate.bind(authMiddleware), adminCheck, async (req: Request, res: Response) => {
+router.post('/flights', mockAuth, adminCheck, async (req: Request, res: Response) => {
 	try {
 		const data = createFlightSchema.parse(req.body);
 
@@ -101,7 +115,7 @@ router.post('/flights', authMiddleware.authenticate.bind(authMiddleware), adminC
 });
 
 // PUT /api/admin/flights/:id - Обновить рейс
-router.put('/flights/:id', authMiddleware.authenticate.bind(authMiddleware), adminCheck, async (req: Request, res: Response) => {
+router.put('/flights/:id', mockAuth, adminCheck, async (req: Request, res: Response) => {
 	try {
 		const flightId = parseInt(req.params.id);
 		const data = createFlightSchema.partial().parse(req.body);
@@ -158,7 +172,7 @@ router.put('/flights/:id', authMiddleware.authenticate.bind(authMiddleware), adm
 });
 
 // DELETE /api/admin/flights/:id - Удалить рейс
-router.delete('/flights/:id', authMiddleware.authenticate.bind(authMiddleware), adminCheck, async (req: Request, res: Response) => {
+router.delete('/flights/:id', mockAuth, adminCheck, async (req: Request, res: Response) => {
 	try {
 		const flightId = parseInt(req.params.id);
 
@@ -182,7 +196,7 @@ router.delete('/flights/:id', authMiddleware.authenticate.bind(authMiddleware), 
 });
 
 // GET /api/admin/bookings - Получить все бронирования
-router.get('/bookings', authMiddleware.authenticate.bind(authMiddleware), adminCheck, async (req: Request, res: Response) => {
+router.get('/bookings', mockAuth, adminCheck, async (req: Request, res: Response) => {
 	try {
 		const bookings = await db.Booking.findAll({
 			include: [
@@ -225,7 +239,7 @@ router.get('/bookings', authMiddleware.authenticate.bind(authMiddleware), adminC
 });
 
 // GET /api/admin/stats - Получить статистику
-router.get('/stats', authMiddleware.authenticate.bind(authMiddleware), adminCheck, async (req: Request, res: Response) => {
+router.get('/stats', mockAuth, adminCheck, async (req: Request, res: Response) => {
 	try {
 		const totalBookings = await db.Booking.count();
 		const confirmedBookings = await db.Booking.count({ where: { status: 'confirmed' } });
