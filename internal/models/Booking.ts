@@ -20,6 +20,9 @@ class Booking extends Model<BookingAttributes, BookingCreationAttributes> implem
 	public totalPrice!: number;
 	public readonly createdAt!: Date;
 	public readonly updatedAt!: Date;
+
+	// Ассоциации
+	public tickets?: any[];
 }
 
 export default function (sequelize: Sequelize) {

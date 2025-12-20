@@ -1,4 +1,5 @@
 import { Router, Request, Response } from 'express';
+import { Op } from 'sequelize';
 import db from '../models';
 import { z } from 'zod';
 import Logger from '../shared/logger/logger';
@@ -34,20 +35,20 @@ router.get('/search', async (req: Request, res: Response) => {
 			const endDate = new Date(query.departureDate);
 			endDate.setHours(23, 59, 59, 999);
 
-			where.departureTime = {
-				[db.Sequelize.Op.between]: [startDate, endDate],
-			};
-		}
-
-		// Только будущие рейсы с доступными местами
 		where.departureTime = {
-			...where.departureTime,
-			[db.Sequelize.Op.gte]: new Date(),
+			[Op.between]: [startDate, endDate],
 		};
+	}
 
-		where.availableSeats = {
-			[db.Sequelize.Op.gte]: query.passengers || 1,
-		};
+	// Только будущие рейсы с доступными местами
+	where.departureTime = {
+		...where.departureTime,
+		[Op.gte]: new Date(),
+	};
+
+	where.availableSeats = {
+		[Op.gte]: query.passengers || 1,
+	};
 
 		const flights = await db.Flight.findAll({
 			where,

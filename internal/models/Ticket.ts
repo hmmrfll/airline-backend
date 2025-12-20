@@ -6,7 +6,7 @@ export interface TicketAttributes {
 	flightId: number;
 	passengerName: string;
 	passengerPassport: string;
-	seatNumber?: string;
+	seatNumber?: string | null;
 	price: number;
 	createdAt?: Date;
 	updatedAt?: Date;
@@ -20,7 +20,7 @@ class Ticket extends Model<TicketAttributes, TicketCreationAttributes> implement
 	public flightId!: number;
 	public passengerName!: string;
 	public passengerPassport!: string;
-	public seatNumber?: string;
+	public seatNumber?: string | null;
 	public price!: number;
 	public readonly createdAt!: Date;
 	public readonly updatedAt!: Date;

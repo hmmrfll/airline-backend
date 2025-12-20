@@ -1,4 +1,5 @@
 import { Router, Request, Response } from 'express';
+import { Op } from 'sequelize';
 import db from '../models';
 import { z } from 'zod';
 import Logger from '../shared/logger/logger';
@@ -115,14 +116,16 @@ router.put('/flights/:id', authMiddleware.authenticate.bind(authMiddleware), adm
 			return res.status(404).json({ error: 'Flight not found' });
 		}
 
+		// Конвертируем строки дат в Date объекты
+		const updateData: any = { ...data };
 		if (data.departureTime) {
-			data.departureTime = new Date(data.departureTime) as any;
+			updateData.departureTime = new Date(data.departureTime);
 		}
 		if (data.arrivalTime) {
-			data.arrivalTime = new Date(data.arrivalTime) as any;
+			updateData.arrivalTime = new Date(data.arrivalTime);
 		}
 
-		await flight.update(data);
+		await flight.update(updateData);
 
 		const updatedFlight = await db.Flight.findByPk(flightId, {
 			include: [
@@ -227,14 +230,14 @@ router.get('/stats', authMiddleware.authenticate.bind(authMiddleware), adminChec
 		const totalBookings = await db.Booking.count();
 		const confirmedBookings = await db.Booking.count({ where: { status: 'confirmed' } });
 		const totalRevenue = await db.Booking.sum('totalPrice', { where: { status: 'confirmed' } });
-		const totalFlights = await db.Flight.count();
-		const upcomingFlights = await db.Flight.count({
-			where: {
-				departureTime: {
-					[db.Sequelize.Op.gte]: new Date(),
-				},
+	const totalFlights = await db.Flight.count();
+	const upcomingFlights = await db.Flight.count({
+		where: {
+			departureTime: {
+				[Op.gte]: new Date(),
 			},
-		});
+		},
+	});
 
 		res.json({
 			stats: {

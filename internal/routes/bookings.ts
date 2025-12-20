@@ -77,14 +77,14 @@ router.post('/', mockAuth, async (req: Request, res: Response) => {
 		// Создаем билеты
 		const tickets = await Promise.all(
 			data.passengers.map((passenger, index) =>
-				db.Ticket.create({
-					bookingId: booking.id,
-					flightId: flight.id,
-					passengerName: passenger.name,
-					passengerPassport: passenger.passport,
-					seatNumber: null, // Можно добавить логику выбора места
-					price: flight.price,
-				}),
+			db.Ticket.create({
+				bookingId: booking.id,
+				flightId: flight.id,
+				passengerName: passenger.name,
+				passengerPassport: passenger.passport,
+				seatNumber: null, // Можно добавить логику выбора места
+				price: flight.price,
+			}),
 			),
 		);
 
@@ -276,7 +276,8 @@ router.delete('/:id', mockAuth, async (req: Request, res: Response) => {
 			return res.status(400).json({ error: 'Booking already cancelled' });
 		}
 
-		// Возвращаем места обратно
+	// Возвращаем места обратно
+	if (booking.tickets && booking.tickets.length > 0) {
 		for (const ticket of booking.tickets) {
 			const flight = await db.Flight.findByPk(ticket.flightId);
 			if (flight) {
@@ -285,6 +286,7 @@ router.delete('/:id', mockAuth, async (req: Request, res: Response) => {
 				});
 			}
 		}
+	}
 
 		// Отменяем бронирование
 		await booking.update({ status: 'cancelled' });
